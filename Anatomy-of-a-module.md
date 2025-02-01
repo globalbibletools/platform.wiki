@@ -7,15 +7,6 @@ Modules are the primary way we organize our system.
   * **Mutation ownership:** Modules are responsible for all changes to the tables they own. Modules should not write to tables in other modules.
   * **Query overlaps:** Modules can query other tables to power front-end views. This eliminates the need for data duplication in order to preserve stricter boundaries and looser coupling. Note that if a model needs information from another module to make decisions, it should use the model rather than a custom database query.
 
-## Folder Structure
-```
-/src/modules/[module-name]/
-  models/
-  data-access/
-  actions/
-  use-cases/
-```
-
 ## Architecture
 ```mermaid
 flowchart TD
@@ -51,6 +42,28 @@ flowchart TD
   use-case --> domain & dao & read
   domain & dao --> repo
   read --> query
+```
+
+## Why?
+
+You might be wondering why we have all of these layers. Here are couple benefits to this system.
+
+* **Testability:** Complex domain models are isolated from persistence and presentation concerns which makes them easy and fast to unit tests. Similarly, dependencies to use cases can be easily mocked, so they can also be unit tested.
+* **Discoverability:** A domain model is much easier to read than something strung out over several views and server actions. Use cases are a quick way to find what commands and queries are defined in the system. Imagine hunting through the Next.js app directory for different places where data was loaded and changed.
+* **Isolation:** Persistence and presentation are isolated from the rest of the system, which makes them easier to change and improve independent of the logic of the system.
+
+Trade offs
+
+* **Verbosity:** Defining models, repositories, and use cases is more verbose than a direct SQL query in a server action. We tolerate this because we don't want to have to hunt through each server action to figure out where data is changing.
+* **Slow startup:** It takes more time to scaffold out a new model with its repository. We should earn back this time as the system grows and we need to understand and test the model and use cases.
+
+## Folder Structure
+```
+/src/modules/[module-name]/
+  models/
+  data-access/
+  actions/
+  use-cases/
 ```
 
 ## Use Cases
