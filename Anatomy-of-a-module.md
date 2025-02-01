@@ -8,7 +8,7 @@
 
 ## Models
 
-Everything begins with the model because it describes the logic of the system. Here is how they work:
+Everything begins with the model because it describes the logic of the system.
 
 * **Isolation:** The model should be isolated from the rest of the system. It should not care how it is persisted, or how it is presented to the user, just what changes are allowed to the data.
 * **Readonly properties:** The model should describe all of it's data as a private `props` property on the class, and expose it's data through readonly getters.
@@ -17,7 +17,7 @@ Everything begins with the model because it describes the logic of the system. H
 
 ## Data Access
 
-We use the Repository Pattern to load and persist our models. Here is how they work:
+We use the Repository Pattern to load and persist our models.
 
 * **Simple objects:** Repositories have no state, so they should be defined as an interface and a simple object that implements it, rather than a class.
 * **Loading models:** Use `find*` methods to load domain objects from the database
@@ -27,7 +27,7 @@ We use the Repository Pattern to load and persist our models. Here is how they w
 
 ## Server Actions
 
-Server actions are the primary way the site handles updates from users. Here is how they work:
+Server actions are the primary way the site handles updates from users.
 
 * **Logging:** Server actions should use `serverActionLogger` with the name of the function. This logs the action to the log stream, and associates all logs within the action together for easier debugging.
 * **Request validation:** Server actions should use a zod schema with `parseForm` to validate the request body. If coming from a form, the error response should have validation information to populate the form errors.
