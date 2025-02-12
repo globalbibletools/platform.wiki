@@ -6,14 +6,17 @@ erDiagram
     string id
     string name
     UserEmail email
+    EmailVerifcation emailVerification
     UserStatus status
+    Password password
+    PasswordReset[] passwordResets
+    Invitation[] invitation
   }
   User ||--o{ UserStatus : has
 
   UserEmail {
     string address
     EmailStatus status
-    EmailVerification[] verifications
   }
   User ||--|| UserEmail : has
   UserEmail ||--o{ EmailStatus : has
@@ -23,20 +26,18 @@ erDiagram
     string token
     Date expiresAt
   }
-  EmailVerification ||--o| UserEmail : has
+  EmailVerification ||--o| User : has
 
-  UserAuthentication {
-    string userId
-    string hashedPassword
-    PasswordReset[] resets
+  Password {
+    string hash
   }
-  User |o--|| UserAuthentication : has
+  User |o--|| Password : has
 
   PasswordReset {
     string token
     Date expiresAt
   }
-  PasswordReset ||--o{ UserAuthentication : has
+  PasswordReset ||--o{ User : has
 
   Session {
     string id
@@ -51,5 +52,15 @@ erDiagram
     string token
     Date expiresAt
   }
-  Invitation ||..o{ User : references
+  Invitation ||--o{ User : has
 ```
+
+# Use Cases
+
+* `InviteUser`
+* `LogIn`
+* `ProcessEmailRejection`
+* `ResetPassword`
+* `StartPasswordReset`
+* `UpdateProfile`
+* `VerifyEmail`
