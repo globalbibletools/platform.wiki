@@ -36,10 +36,10 @@ flowchart TD
   end
 
   server-action --> use-case
-  component --> use-case
-  api --> use-case
+  component --> use-case & read-model
+  api --> use-case & read-model
   worker --> use-case
-  use-case --> domain & dao & read
+  use-case --> domain & dao
   domain & dao --> repo
   read --> query
 ```
