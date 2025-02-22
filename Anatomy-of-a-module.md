@@ -12,9 +12,8 @@ Modules are the primary way we organize our system.
 flowchart TD
   subgraph Presentation
   server-action[Next.js Server Action]
-  component[Next.js Component]
   api[Next.js API route]
-  worker[Background Worker]
+  component[Next.js Component]
   end
 
   subgraph Application
@@ -36,8 +35,8 @@ flowchart TD
   end
 
   server-action --> use-case
-  component --> use-case & read-model
-  api --> use-case & read-model
+  component --> use-case & read
+  api --> use-case & read
   worker --> use-case
   use-case --> domain & dao
   domain & dao --> repo
@@ -60,6 +59,8 @@ Trade offs
 ## Folder Structure
 ```
 /src/modules/[module-name]/
+  actions/
+  route-handlers/
   models/
   data-access/
   actions/
@@ -83,14 +84,14 @@ Models manage the data in the system and provide a common interface to make chan
 
 * **Construction:** Data access objects are types that describe plain Javascript objects.
 * **Purpose:** Data access objects are designed for simple models with little complexity, usually limited to the CRUD operations.
-* **Data access:** These models are loaded and persisted by the data access layer which may have several methods to create, update, and delete, as well as methods to query data in different forms.
+* **Data access:** These models are loaded and persisted by the data access layer which may have several methods to create, update, and delete.
 
 ### Domain Objects
 
 * **Construction:** Domain objects are constructed from classes that represent Value Objects, Entities, and Aggregate Roots.
 * **Purpose:** Domain objects encapsulate complex models in isolation from the rest of the system. This allows them to be tested independently of how they are persisted or shown to the user.
 * **Readonly properties:** The model should describe all of it's data as a private `props` property on the class, and expose it's data through readonly getters.
-* **Mutate in methods:** Updates to the model should happen through methods, where validation can take place. This is preferable to setter methods where a function call and possible exception are hidden from the programmer.
+* **Mutate using methods:** Updates to the model should happen through methods, where validation can take place. This is preferable to setter methods where a function call and possible exception are hidden from the programmer.
 * **Unit test:** Update methods on the model should be unit tested.
 
 ### How to pick a model type
@@ -106,7 +107,7 @@ Models manage the data in the system and provide a common interface to make chan
 
 We use Query Services to implement all of the queries that drive views.
 
-* **Simple objects:** Query services have not state, so they should be defined as an interface and a simple object that implements it, rather than a class.
+* **Simple objects:** Query services have no state, so they should be defined as an interface and a simple object that implements it, rather than a class.
 * **Query options:** Extend methods with options that influence the query rather than many similar methods. That creates less duplication.
 * **No mutations:** Query services should only have methods that return data. Mutations require the use of a repository and a model.
 * **Data boundaries:** Query services can query across module boundaries. This eliminates the need for data duplication between modules. 
@@ -121,7 +122,6 @@ We use the Repository Pattern to load and persist our models.
 * **Actions on data access object:** Use `create`, `update`, and `delete` methods to modify data access object.s
 * **Committing domain objects:** Use the `commit` method to save a domain object to the database. The model should handle the lifecycle to create, update, and delete domain objects.
 * **Hide database model:** Database data should only leave and enter the repository through a domain model. The database model stays within the repository.
-* **No automated tests:** At present we don't test our database access code with automated tests.
 
 ## Server Actions
 
@@ -134,3 +134,6 @@ Server actions are the primary way the site handles updates from users.
 * **Delegate logic:** All logic should be run through a use case. The server action itself is just the glue that connects the Next.js client to the use cases
 * **Errors:** Use `handleError` to create an error response for common errors. Unique errors that need to be returned to the user (as opposed to treating them as unknown errors) need to be handled in the action.
 
+## Route Handlers
+
+* **Purpose:** Route handlers are a presentation concern. We typically only use route handlers when lazy loading data. Use server actions for mutating data from the frontend.
