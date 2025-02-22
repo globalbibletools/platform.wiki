@@ -1,5 +1,11 @@
 # User Module
 
+## Scope
+
+* User identity
+* Authentication
+* Invitations
+
 ## Use Cases
 
 * `AcceptInvite` - Takes a token and the users basic profile to complete their account setup
@@ -125,3 +131,78 @@ erDiagram
 * Disabling a user has side effects in other modules. Those should be decoupled through an event system, so that the users module is not responsible for executing those side effects.
 * Currently has responsibility for handling email complaints and bounces. The block list from those events should be handled by a notifications module, while email verification (for ownership purposes) should still belong to the users module since it involves changing the user's profile.
 * Currently has responsibility for maintaining a user's system roles. That could be transferred to the access control domain. At present those domains are going to be coupled since one writes the data and the other reads it.
+
+# Language Module
+
+## Scope
+
+* Language definition and configuration
+* Language membership
+
+## Use Cases
+
+* `ChangeLanguageMemberRoles` - Changes a user's roles on the language - viewer, translator, admin
+* `CreateLanguage` - Create a new language
+* `InviteLanguageMember` - Invite a user to the language, and to the platform as well if necessary
+* `RemoveLanguageMember` - Remove a user from a language
+* `RemoveUserFromLanguages` - Remove a user from all languages - used when a user is disabled
+* `UpdateLanguageSettings` - Update a language's configuration - name, font, translations, etc
+
+## Model
+
+```mermaid
+erDiagram
+  Language{
+    string id
+    string name
+    string code
+    string font
+    TextDirection textDirection
+    string[] translationIds
+  }
+
+  LanguageMember{
+    string languageId
+    string userId
+    LanguageRole[] roles
+  }
+  LanguageMember ||..o{ Language : has
+
+```
+
+## Database Model
+
+```mermaid
+erDiagram
+  language{
+    ~uuid~ id
+    ~text~ code
+    ~text~ name
+    ~text~ font
+    ~text[]~ translation_ids
+    ~text_direction~ text_direction
+  }
+
+  language_import_job{
+    ~uuid~ language_id
+    ~timestamp(3) without time zone~ start_date
+    ~timestamp(3) without time zone~ end_date
+    ~boolean~ succeeded
+    ~uuid~ user_id
+  }
+
+  language_member_role{
+    ~uuid~ user_id
+    ~uuid~ language_id
+    ~language_role~ role
+  }
+
+  language_member_role }|..|| users : language_member_role_user_id_fkey
+  language_member_role }|..|| language : language_member_role_language_id_fkey
+  language_import_job }|..|| language : language_import_job_language_id_fkey
+  language_import_job }|..|| users : language_import_job_user_id_fkey
+```
+
+## Coupling Concerns
+* Provides a use case for the users module to execute when a user is disabled. This should really be replaced by an event handler so as to not couple the two modules.
+* Showing a list of members in the language requires access to a users name and email which is managed by the users module. This is loaded via a database query for now.
