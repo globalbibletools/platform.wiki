@@ -120,3 +120,8 @@ erDiagram
   user_system_role }|..|| users : user_system_role_user_id_fkey
   reset_password_token }|..|| users : reset_password_token_user_id_fkey
 ```
+
+## Coupling concerns
+* Disabling a user has side effects in other modules. Those should be decoupled through an event system, so that the users module is not responsible for executing those side effects.
+* Currently has responsibility for handling email complaints and bounces. The block list from those events should be handled by a notifications module, while email verification (for ownership purposes) should still belong to the users module since it involves changing the user's profile.
+* Currently has responsibility for maintaining a user's system roles. That could be transferred to the access control domain. At present those domains are going to be coupled since one writes the data and the other reads it.
