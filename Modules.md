@@ -1,3 +1,55 @@
+# Access Module
+
+## Scope
+
+* Authorizing user access to query data and perform actions
+
+## Exports
+
+* A `Policy` defines what roles are needed to perform an action.
+* For all policies, user claims are loaded to check system roles.
+* If a language code is provided to the policy, language claims are also loaded to check language roles
+
+```typescript
+import Policy from '@/modules/access/public/Policy'
+
+// Requires either system admin or language admin role.
+const policy = new Policy({
+  systemRoles: [Policy.SystemRole.Admin],
+  languageRoles: [Policy.LanguageRole.Admin]
+})
+
+// Loads user and language claims from the database to determine access
+const isAuthorized = await policy.authorize({
+  actorId: 'user-id',
+  languageCode: 'spa'
+})
+```
+
+## Model
+
+```mermaid
+erDiagram
+  ActorClaims {
+    string id
+    SystemRole[] systemRoles
+  }
+
+  LanguageClaims {
+    string code
+    LanguageRole[] roles
+  }
+
+  Policy {
+    SystemRole[] systemRoles
+    LanguageRole[] languageRoles
+  }
+```
+
+## Coupling concerns
+
+* Reads from user and language module data to determine whether to authorize a user. This could be separated so it has it's own model that it derives from these modules through events.
+
 # User Module
 
 ## Scope
